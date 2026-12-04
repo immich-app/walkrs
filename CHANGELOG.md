@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.0.18](https://github.com/immich-app/walkrs/compare/walkrs-v0.0.17...walkrs-v0.0.18) (2026-12-04)
+
+
+### Miscellaneous
+
+* **github-action:** update github-actions ([#83](https://github.com/immich-app/walkrs/issues/83)) ([93f8b6c](https://github.com/immich-app/walkrs/commit/93f8b6c34123424bcbe69053102bf41475168397))
+* **npm:** update dependency @types/node (26.6.6 → 26.6.11) ([#88](https://github.com/immich-app/walkrs/issues/88)) ([ad834a5](https://github.com/immich-app/walkrs/commit/ad834a5f1b4ace5b02cc9cd1c485549eb06ed849))
+* **npm:** update dependency vitest to v5 ([#85](https://github.com/immich-app/walkrs/issues/85)) ([6e73b30](https://github.com/immich-app/walkrs/commit/6e73b30dbfdca10b403616b5550921fad845e28d))
+* **npm:** update typescript-projects ([#82](https://github.com/immich-app/walkrs/issues/82)) ([e738811](https://github.com/immich-app/walkrs/commit/e738811bf4928bd7886a1374af6aa80526cbf087))
+
 ## [0.0.17](https://github.com/immich-app/walkrs/compare/walkrs-v0.0.16...walkrs-v0.0.17) (2026-11-25)
 
 
