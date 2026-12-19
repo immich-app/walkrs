@@ -24,11 +24,16 @@ impl Selection {
     paths: &[String],
     include_hidden: Option<bool>,
     exclusion_patterns: Option<Vec<String>>,
+    inclusion_patterns: Option<Vec<String>>,
     extensions: Option<Vec<String>>,
   ) -> Result<Self> {
     Ok(Self {
       paths: absolute_paths(paths)?,
-      filter: EntryFilter::new(&exclusion_patterns.unwrap_or_default(), &extensions.unwrap_or_default())?,
+      filter: EntryFilter::new(
+        &exclusion_patterns.unwrap_or_default(),
+        &inclusion_patterns.unwrap_or_default(),
+        &extensions.unwrap_or_default(),
+      )?,
       include_hidden: include_hidden.unwrap_or(false),
     })
   }
@@ -55,7 +60,21 @@ impl Selection {
     }
   }
 
-  pub fn includes_root(&self, path: &str, node: Node) -> bool {
+  fn includes_root(&self, path: &str, node: Node) -> bool {
+    match node {
+      Node::File => self.filter.includes_file(Path::new(path)),
+      Node::Directory => !self.filter.excludes_root(Path::new(path)),
+    }
+  }
+
+  fn includes_child(&self, path: &str, node: Node) -> bool {
+    match node {
+      Node::File => self.filter.includes_file(Path::new(path)),
+      Node::Directory => !self.filter.excludes_directory(Path::new(path)),
+    }
+  }
+
+  pub fn visits_root(&self, path: &str, node: Node) -> bool {
     match node {
       Node::File => self.filter.includes_file(Path::new(path)),
       Node::Directory => !self.filter.skips_root(Path::new(path)),
@@ -66,7 +85,7 @@ impl Selection {
     self.include_hidden || !name.starts_with(b".")
   }
 
-  pub fn includes_child(&self, path: &str, node: Node) -> bool {
+  pub fn visits_child(&self, path: &str, node: Node) -> bool {
     match node {
       Node::File => self.filter.includes_file(Path::new(path)),
       Node::Directory => !self.filter.skips_directory(Path::new(path)),

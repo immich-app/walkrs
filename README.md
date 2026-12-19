@@ -66,6 +66,21 @@ Without `paths`, every folder of the path counts as below the root, so hidden an
 - A folder the patterns match is not entered, so nothing below it is returned.
 - Negation and extglobs are not supported: `!`, `(`, `)` and `|` are literal, so `**/*(1).jpg` matches `IMG(1).jpg`.
 
+### Inclusion patterns
+
+`inclusionPatterns` limits `walk`, `walkOrdered` and `Matcher` to the files that match at least one of them. Without inclusion patterns, or with an empty list, nothing is limited. They use the same syntax as exclusion patterns, and exclusion patterns still apply: a file that matches both is excluded.
+
+```typescript
+walkOrdered({
+  paths: ['/photos'],
+  inclusionPatterns: ['/photos/*/export_jpeg/**'],
+  exclusionPatterns: ['**/@eaDir/**'],
+});
+```
+
+- A folder no inclusion pattern can match below is not entered: here, `/photos/2020/RAW`. A pattern that can match at any depth, such as `**/export_jpeg/**`, leaves every folder to be read, so anchor inclusion patterns to a path where you can.
+- Unlike an exclusion pattern, an inclusion pattern ending in `/**` does not match the folder or file it names.
+
 ## Performance
 
 walkrs is designed to handle massive directory trees efficiently. It is greatly affected by multithreading: In benchmarks we have scanned 11M files in under 30 seconds over NFS on a machine with 32 CPU threads available. When restricting walkrs to a single thread, the time for the same task goes up to 208 seconds. Compare this with the single-threaded fast-glob based on nodejs which uses 360 seconds for the same task.

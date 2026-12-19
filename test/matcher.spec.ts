@@ -100,6 +100,22 @@ const optionSets = (root: string): MatcherOptions[] => [
     exclusionPatterns: ['**/raw/**', '**/(2020)', '**/a,b/**', '**/*.png', '**/.thumbs/**'],
     extensions: ['jpg', '.tif', '.txt'],
   },
+  {
+    paths: [root, `${root}/lib/.hidden`],
+    inclusionPatterns: [
+      `${root}/lib/*.jpg`,
+      `${root}/lib/*/*.jpg`,
+      `${root}/library/**/Raw/**`,
+      `${root}/other/{1..2}/**`,
+    ],
+  },
+  {
+    paths: [`${root}/lib`, `${root}/other`, `${root}/library/a`],
+    includeHidden: true,
+    inclusionPatterns: ['**/a/**', `${root}/other/*/*/*`, `${root}/lib/ΚΎΠΡΟΣ/**`],
+    exclusionPatterns: ['**/Raw', '**/*.png'],
+    extensions: ['.jpg', '.png', '.tif'],
+  },
 ];
 
 describe(Matcher.name, () => {
@@ -180,6 +196,41 @@ describe(Matcher.name, () => {
       ['!**/a/**', '/foo/a/c.jpg', false],
     ])('matches extglob and negation syntax %s literally for %s: %s', (pattern, file, excluded) => {
       expect(excludes(pattern, file)).toBe(excluded);
+    });
+
+    it.each([
+      [['**/export_jpeg/**'], '/lib/album/export_jpeg/a.jpg', true],
+      [['**/export_jpeg/**'], '/lib/album/a.jpg', false],
+      [['/lib/*/export_jpeg/**'], '/lib/album/export_jpeg', false],
+      [['**/a/**', '**/*.heic'], '/lib/b/c.heic', true],
+      [['**/a/**', '**/*.heic'], '/lib/b/c.jpg', false],
+      [[], '/lib/b/c.jpg', true],
+    ])('includes by the inclusion patterns %j for %s: %s', (inclusionPatterns, file, included) => {
+      expect(new Matcher({ inclusionPatterns, includeHidden: true }).includes(file)).toBe(included);
+    });
+
+    it('excludes a file an exclusion pattern matches even if an inclusion pattern matches it', () => {
+      const sut = new Matcher({
+        paths: ['/lib'],
+        inclusionPatterns: ['**/export_jpeg/**'],
+        exclusionPatterns: ['**/web/**', '**/._*'],
+      });
+
+      expect(sut.includes('/lib/album/export_jpeg/a.jpg')).toBe(true);
+      expect(sut.includes('/lib/album/export_jpeg/web/a.jpg')).toBe(false);
+      expect(sut.includes('/lib/album/export_jpeg/._a.jpg')).toBe(false);
+    });
+
+    it.each([
+      ['exclusionPatterns', 'exclusion'],
+      ['inclusionPatterns', 'inclusion'],
+    ])('names the list in the error for an invalid pattern in %s', (option, list) => {
+      expect(() => new Matcher({ [option]: ['**/{1..5000}/**'] })).toThrow(
+        expect.objectContaining({
+          code: 'InvalidArg',
+          message: expect.stringContaining(`Invalid ${list} pattern '**/{1..5000}/**'`),
+        }),
+      );
     });
 
     it('accepts a POSIX class pattern', () => {
@@ -266,6 +317,9 @@ describe(Matcher.name, () => {
       expect(new Matcher({ paths: ['/lib/a.jpg'] }).includes('/lib/a.jpg')).toBe(true);
       expect(new Matcher({ paths: ['/lib/.a.jpg'] }).includes('/lib/.a.jpg')).toBe(true);
       expect(new Matcher({ paths: ['/lib/a.jpg'], extensions: ['.png'] }).includes('/lib/a.jpg')).toBe(false);
+      expect(new Matcher({ paths: ['/lib/a.jpg'], inclusionPatterns: ['**/*.png'] }).includes('/lib/a.jpg')).toBe(
+        false,
+      );
     });
 
     it('filters by extension without case sensitivity', () => {

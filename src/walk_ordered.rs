@@ -40,6 +40,9 @@ pub struct WalkOrderedOptions {
   pub exclusion_patterns: Option<Vec<String>>,
 
   #[napi(ts_type = "string[] | undefined")]
+  pub inclusion_patterns: Option<Vec<String>>,
+
+  #[napi(ts_type = "string[] | undefined")]
   pub extensions: Option<Vec<String>>,
 
   #[napi(ts_type = "number | undefined")]
@@ -88,6 +91,7 @@ pub fn walk_ordered(options: WalkOrderedOptions) -> Result<WalkOrdered> {
     &options.paths,
     options.include_hidden,
     options.exclusion_patterns,
+    options.inclusion_patterns,
     options.extensions,
   )?;
   let threads = thread_count(options.threads);
@@ -480,14 +484,14 @@ impl DirectoryReader {
     let metadata = fs::metadata(path).map_err(|err| walk_error(path, err))?;
 
     if metadata.is_file() {
-      if !self.selection.includes_root(path, Node::File) {
+      if !self.selection.visits_root(path, Node::File) {
         return Ok(None);
       }
       let modified = metadata.modified().map_err(|err| walk_error(path, err))?;
       return Ok(Some(Entry::file(path, epoch_millis(modified))));
     }
 
-    Ok((metadata.is_dir() && self.selection.includes_root(path, Node::Directory)).then(|| Entry::directory(path)))
+    Ok((metadata.is_dir() && self.selection.visits_root(path, Node::Directory)).then(|| Entry::directory(path)))
   }
 
   fn run(&self) {
@@ -695,7 +699,7 @@ impl DirectoryReader {
       (_, true) => Node::File,
       _ => return Ok(None),
     };
-    if !self.selection.includes_child(path, node) {
+    if !self.selection.visits_child(path, node) {
       return Ok(None);
     }
 

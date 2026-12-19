@@ -196,6 +196,24 @@ describe('walkOrdered', () => {
       expect(files).toEqual(['/lib/a.jpg']);
     });
 
+    it('returns only files an inclusion pattern matches and no exclusion pattern matches', async () => {
+      await writeFiles(tempDir, [
+        'lib/a/b.jpg',
+        'lib/a/export_jpeg/c.jpg',
+        'lib/a/export_jpeg/web/d.jpg',
+        'lib/a/raw/export_jpeg/e.jpg',
+        'lib/f.heic',
+        'other/g.heic',
+      ]);
+
+      const { files } = await walkPaths(['/lib', '/other'], {
+        inclusionPatterns: [`${tempDir}/lib/*/export_jpeg/**`, '**/*.HEIC'],
+        exclusionPatterns: ['**/web/**'],
+      });
+
+      expect(files).toEqual(['/lib/a/export_jpeg/c.jpg', '/lib/f.heic', '/other/g.heic']);
+    });
+
     it.each(['/lib/', '/lib//', '/lib/sub/..', '/lib/.', '/./lib'])('walks %s as /lib', async (path) => {
       await writeFiles(tempDir, ['lib/a.jpg', 'lib/sub/b.jpg']);
 
@@ -340,6 +358,16 @@ describe('walkOrdered', () => {
     }
 
     await expect.poll(threadCount).toBeLessThanOrEqual(before);
+  });
+
+  it.skipIf(process.getuid?.() === 0)('does not read a folder no inclusion pattern can match below', async () => {
+    await writeFiles(tempDir, ['keep/a.jpg', 'restricted/b.jpg']);
+    await fs.chmod(path.join(tempDir, 'restricted'), 0o000);
+
+    const { files, errors } = await collect({ paths: [tempDir], inclusionPatterns: [`${tempDir}/keep/**`] });
+
+    expect(files).toEqual([path.join(tempDir, 'keep', 'a.jpg')]);
+    expect(errors).toEqual([]);
   });
 
   it.skipIf(process.getuid?.() === 0)('reports an unreadable directory and continues', async () => {

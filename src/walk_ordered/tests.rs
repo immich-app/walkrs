@@ -63,6 +63,7 @@ fn options(paths: Vec<String>) -> WalkOrderedOptions {
     paths,
     include_hidden: None,
     exclusion_patterns: None,
+    inclusion_patterns: None,
     extensions: None,
     threads: Some(2.0),
   }
@@ -84,7 +85,7 @@ fn drain(walk: WalkOrdered) -> std::result::Result<usize, String> {
 
 fn reader(paths: &[String]) -> DirectoryReader {
   DirectoryReader {
-    selection: Selection::new(paths, None, None, None).unwrap(),
+    selection: Selection::new(paths, None, None, None, None).unwrap(),
     window: 1,
     state: Mutex::default(),
     changed: Condvar::new(),

@@ -163,6 +163,22 @@ const tests: TestCase[] = [
     },
   },
   {
+    test: 'should include only files an inclusion pattern matches and no exclusion pattern matches',
+    options: {
+      paths: ['/photos/'],
+      inclusionPatterns: ['**/export_jpeg/**', '**/*.heic'],
+      exclusionPatterns: ['**/web/**'],
+    },
+    files: {
+      '/photos/album/image.jpg': false,
+      '/photos/album/raw/image.dng': false,
+      '/photos/album/image.heic': true,
+      '/photos/album/export_jpeg/image.jpg': true,
+      '/photos/other/Export_JPEG/print/image.jpg': true,
+      '/photos/other/export_jpeg/web/image.jpg': false,
+    },
+  },
+  {
     test: 'should crawl multiple paths',
     options: {
       paths: ['/photos/', '/images/', '/albums/'],
@@ -365,6 +381,23 @@ describe('walk', () => {
       }
 
       expect(files).toEqual([path.join(tempDir, 'image.jpg')]);
+      expect(errors).toEqual([]);
+    });
+
+    it.skipIf(process.getuid?.() === 0)('does not enter folders no inclusion pattern can match below', async () => {
+      await fs.mkdir(path.join(tempDir, 'keep'));
+      await fs.mkdir(path.join(tempDir, 'restricted'));
+      await fs.writeFile(path.join(tempDir, 'keep', 'image.jpg'), '');
+      await fs.chmod(path.join(tempDir, 'restricted'), 0o000);
+
+      const files: string[] = [];
+      const errors: WalkError[] = [];
+      for await (const batch of walk({ paths: [tempDir], inclusionPatterns: [`${tempDir}/keep/**`] })) {
+        files.push(...batch.files);
+        errors.push(...batch.errors);
+      }
+
+      expect(files).toEqual([path.join(tempDir, 'keep', 'image.jpg')]);
       expect(errors).toEqual([]);
     });
 
