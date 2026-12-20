@@ -728,7 +728,6 @@ impl DirectoryReader {
 
 #[cfg(unix)]
 fn read_dir_without_following(directory: &str) -> io::Result<Option<fs::ReadDir>> {
-  use std::os::fd::AsRawFd;
   use std::os::unix::fs::MetadataExt;
 
   let handle = fs::File::open(directory)?;
@@ -737,7 +736,30 @@ fn read_dir_without_following(directory: &str) -> io::Result<Option<fs::ReadDir>
   if !linked.is_dir() || (linked.dev(), linked.ino()) != (opened.dev(), opened.ino()) {
     return Ok(None);
   }
+  read_dir_of_handle(directory, &handle, &opened)
+}
+
+// Linux: /dev/fd/N is a magic link back to the open directory, so listing it reads
+// exactly the directory that was checked.
+#[cfg(any(target_os = "linux", target_os = "android"))]
+fn read_dir_of_handle(_directory: &str, handle: &fs::File, _opened: &fs::Metadata) -> io::Result<Option<fs::ReadDir>> {
+  use std::os::fd::AsRawFd;
   fs::read_dir(format!("/dev/fd/{}", handle.as_raw_fd())).map(Some)
+}
+
+// Elsewhere (macOS, BSDs) /dev/fd/N is an fdescfs node that cannot be opened as a
+// directory (ENOTDIR), so list the path itself and confirm afterwards that it still
+// names the directory that was checked rather than a symlink swapped in meanwhile.
+#[cfg(all(unix, not(any(target_os = "linux", target_os = "android"))))]
+fn read_dir_of_handle(directory: &str, _handle: &fs::File, opened: &fs::Metadata) -> io::Result<Option<fs::ReadDir>> {
+  use std::os::unix::fs::MetadataExt;
+
+  let entries = fs::read_dir(directory)?;
+  let linked = fs::symlink_metadata(directory)?;
+  if !linked.is_dir() || (linked.dev(), linked.ino()) != (opened.dev(), opened.ino()) {
+    return Ok(None);
+  }
+  Ok(Some(entries))
 }
 
 #[cfg(not(unix))]

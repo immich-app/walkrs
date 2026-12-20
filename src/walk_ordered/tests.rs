@@ -300,3 +300,19 @@ fn completes_a_walk_without_failures() {
 
   assert_eq!(result, Ok(1));
 }
+
+#[test]
+fn reads_a_directory_below_a_root() {
+  let temp = TempDir::new("below-root");
+  temp.write(&["sub/a.jpg"]);
+
+  let listing = read(&reader(&[temp.path("")]), &temp.path("sub"));
+
+  assert_eq!(
+    listing.errors.len(),
+    0,
+    "{:?}",
+    listing.errors.iter().map(|e| &e.message).collect::<Vec<_>>()
+  );
+  assert_eq!(names(&listing.entries), ["a.jpg"]);
+}
