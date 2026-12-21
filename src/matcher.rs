@@ -15,6 +15,9 @@ pub struct MatcherOptions {
   pub exclusion_patterns: Option<Vec<String>>,
 
   #[napi(ts_type = "string[] | undefined")]
+  pub inclusion_patterns: Option<Vec<String>>,
+
+  #[napi(ts_type = "string[] | undefined")]
   pub extensions: Option<Vec<String>>,
 }
 
@@ -33,6 +36,7 @@ impl Matcher {
         &paths,
         options.include_hidden,
         options.exclusion_patterns,
+        options.inclusion_patterns,
         options.extensions,
       )?,
     })

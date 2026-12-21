@@ -38,6 +38,9 @@ pub struct WalkOptions {
   pub exclusion_patterns: Option<Vec<String>>,
 
   #[napi(ts_type = "string[] | undefined")]
+  pub inclusion_patterns: Option<Vec<String>>,
+
+  #[napi(ts_type = "string[] | undefined")]
   pub extensions: Option<Vec<String>>,
 
   #[napi(ts_type = "number | undefined")]
@@ -74,6 +77,7 @@ pub fn walk(options: WalkOptions) -> Result<Walk> {
 
   let filter = Arc::new(EntryFilter::new(
     &options.exclusion_patterns.unwrap_or_default(),
+    &options.inclusion_patterns.unwrap_or_default(),
     &options.extensions.unwrap_or_default(),
   )?);
 

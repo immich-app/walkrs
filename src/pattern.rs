@@ -1,4 +1,5 @@
 use std::borrow::Cow;
+use std::fmt;
 
 use globset::{Glob, GlobBuilder};
 use napi::bindgen_prelude::*;
@@ -6,15 +7,30 @@ use napi::bindgen_prelude::*;
 const MAX_BRACE_EXPANSION: usize = 1000;
 const RANGE_SEPARATOR: &str = "..";
 
-pub(crate) fn compile(pattern: &str) -> Result<Glob> {
-  let prepared = prepare(pattern).map_err(|reason| invalid(pattern, reason))?;
+#[derive(Clone, Copy)]
+pub(crate) enum PatternList {
+  Exclusion,
+  Inclusion,
+}
+
+impl fmt::Display for PatternList {
+  fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+    f.write_str(match self {
+      Self::Exclusion => "exclusion",
+      Self::Inclusion => "inclusion",
+    })
+  }
+}
+
+pub(crate) fn compile(pattern: &str, list: PatternList) -> Result<Glob> {
+  let prepared = prepare(pattern).map_err(|reason| invalid(pattern, list, reason))?;
   GlobBuilder::new(&prepared)
     .case_insensitive(true)
     .literal_separator(true)
     .backslash_escape(true)
     .allow_unclosed_class(true)
     .build()
-    .map_err(|err| invalid(pattern, &err.to_string()))
+    .map_err(|err| invalid(pattern, list, &err.to_string()))
 }
 
 pub(crate) fn fold_case(text: &str) -> Cow<'_, str> {
@@ -36,10 +52,10 @@ fn fold_char(c: char) -> char {
   }
 }
 
-fn invalid(pattern: &str, reason: &str) -> Error {
+fn invalid(pattern: &str, list: PatternList, reason: &str) -> Error {
   Error::new(
     Status::InvalidArg,
-    format!("Invalid exclusion pattern '{pattern}': {reason}"),
+    format!("Invalid {list} pattern '{pattern}': {reason}"),
   )
 }
 
