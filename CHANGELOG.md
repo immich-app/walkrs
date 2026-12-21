@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.0.18](https://github.com/immich-app/walkrs/compare/walkrs-v0.0.17...walkrs-v0.0.18) (2026-12-21)
+
+
+### Features
+
+* inclusion patterns ([#95](https://github.com/immich-app/walkrs/issues/95)) ([069a7b9](https://github.com/immich-app/walkrs/commit/069a7b9a892d7ffb232ee8c3efa9e259669a7572))
+
+
+### Miscellaneous
+
+* **github-action:** update action googleapis/release-please-action (v5.0.0 → v5.0.2) ([#93](https://github.com/immich-app/walkrs/issues/93)) ([a9740ac](https://github.com/immich-app/walkrs/commit/a9740acec92df21c9f7a906b47afacd7a4d30053))
+* **github-action:** update github-actions ([#83](https://github.com/immich-app/walkrs/issues/83)) ([93f8b6c](https://github.com/immich-app/walkrs/commit/93f8b6c34123424bcbe69053102bf41475168397))
+* **mise:** update tool rust (1.100.0 → 1.100.1) ([#90](https://github.com/immich-app/walkrs/issues/90)) ([3989392](https://github.com/immich-app/walkrs/commit/3989392a5ec63d1492eea4a7dd5784e984fbf7ba))
+* **npm:** update dependency @types/node (26.6.6 → 26.6.11) ([#88](https://github.com/immich-app/walkrs/issues/88)) ([ad834a5](https://github.com/immich-app/walkrs/commit/ad834a5f1b4ace5b02cc9cd1c485549eb06ed849))
+* **npm:** update dependency node to v26.15.0 ([#92](https://github.com/immich-app/walkrs/issues/92)) ([1b35d00](https://github.com/immich-app/walkrs/commit/1b35d0058aba9ac87c05a395b5e626445dd535a4))
+* **npm:** update dependency pnpm to v12 ([#68](https://github.com/immich-app/walkrs/issues/68)) ([9fb6ccc](https://github.com/immich-app/walkrs/commit/9fb6cccd45c97116be1828a4b09e6b46ddae5d94))
+* **npm:** update dependency vitest to v5 ([#85](https://github.com/immich-app/walkrs/issues/85)) ([6e73b30](https://github.com/immich-app/walkrs/commit/6e73b30dbfdca10b403616b5550921fad845e28d))
+* **npm:** update typescript-projects ([#82](https://github.com/immich-app/walkrs/issues/82)) ([e738811](https://github.com/immich-app/walkrs/commit/e738811bf4928bd7886a1374af6aa80526cbf087))
+* **npm:** update typescript-projects ([#91](https://github.com/immich-app/walkrs/issues/91)) ([a25dc5e](https://github.com/immich-app/walkrs/commit/a25dc5e43a39bc98358c5d509c6def7e7d2ed940))
+* remove volta ([#94](https://github.com/immich-app/walkrs/issues/94)) ([9aa7be1](https://github.com/immich-app/walkrs/commit/9aa7be1b0eaaac8f0745c653b62127adde30e0eb))
+
 ## [0.0.17](https://github.com/immich-app/walkrs/compare/walkrs-v0.0.16...walkrs-v0.0.17) (2026-11-25)
 
 
