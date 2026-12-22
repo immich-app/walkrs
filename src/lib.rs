@@ -2,6 +2,8 @@ mod batch_sender;
 mod entry_filter;
 mod extension_filter;
 mod matcher;
+#[cfg(unix)]
+mod open_file;
 mod pattern;
 mod selection;
 mod walk_ordered;
@@ -18,6 +20,8 @@ use tokio::sync::mpsc::{self, Sender};
 use batch_sender::BatchSender;
 use entry_filter::EntryFilter;
 pub use matcher::{Matcher, MatcherOptions};
+#[cfg(unix)]
+pub use open_file::{OpenFile, OpenFileOptions, open_file};
 pub use walk_ordered::{WalkOrdered, WalkOrderedOptions, walk_ordered};
 
 #[derive(Debug, Clone, serde::Serialize)]
