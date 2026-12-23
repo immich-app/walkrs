@@ -313,7 +313,9 @@ describe('walk', () => {
           .filter((entry) => entry[1])
           .map(([file]) => path.join(tempDir, file.replace(/^\//, '')));
 
-        expect([...actual].toSorted()).toEqual([...expected].toSorted());
+        expect([...actual].toSorted((a, b) => a.localeCompare(b))).toEqual(
+          [...expected].toSorted((a, b) => a.localeCompare(b)),
+        );
       });
     });
   }
@@ -375,7 +377,8 @@ describe('walk', () => {
 
       const files: string[] = [];
       const errors: WalkError[] = [];
-      for await (const batch of walk({ paths: [tempDir], exclusionPatterns: ['**/@eaDir/**'] })) {
+      const batches = walk({ paths: [tempDir], exclusionPatterns: ['**/@eaDir/**'] });
+      for await (const batch of batches) {
         files.push(...batch.files);
         errors.push(...batch.errors);
       }
@@ -392,7 +395,8 @@ describe('walk', () => {
 
       const files: string[] = [];
       const errors: WalkError[] = [];
-      for await (const batch of walk({ paths: [tempDir], inclusionPatterns: [`${tempDir}/keep/**`] })) {
+      const batches = walk({ paths: [tempDir], inclusionPatterns: [`${tempDir}/keep/**`] });
+      for await (const batch of batches) {
         files.push(...batch.files);
         errors.push(...batch.errors);
       }

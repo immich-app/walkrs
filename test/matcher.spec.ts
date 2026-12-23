@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-const excludes = (pattern: string, file: string) =>
+const isExcluded = (pattern: string, file: string) =>
   !new Matcher({ exclusionPatterns: [pattern], includeHidden: true }).includes(file);
 
 const literalNames = [
@@ -66,7 +66,7 @@ const generateTree = (seed: number) => {
     const directories = Array.from({ length: depth }, () => pick(directoryNames));
     files.add([pick(['lib', 'library', 'other']), ...directories, pick(fileNames) + pick(extensions)].join('/'));
   }
-  return [...files].filter((file) => ![...files].some((other) => other.startsWith(`${file}/`)));
+  return [...files].filter((file) => [...files].every((other) => !other.startsWith(`${file}/`)));
 };
 
 const listFiles = (root: string) =>
@@ -149,14 +149,14 @@ describe(Matcher.name, () => {
       ['**/Raw/**', '/foo/Raw', true],
       ['**/Raw/**/**', '/foo/Raw', true],
     ])('excludes by %s for %s: %s', (pattern, file, excluded) => {
-      expect(excludes(pattern, file)).toBe(excluded);
+      expect(isExcluded(pattern, file)).toBe(excluded);
     });
 
     it.each(literalNames)('excludes a folder named %s literally', (name) => {
       const pattern = `**/${name}/**`;
 
-      expect(excludes(pattern, `/foo/${name}/a.jpg`)).toBe(true);
-      expect(excludes(pattern, '/foo/x/a.jpg')).toBe(false);
+      expect(isExcluded(pattern, `/foo/${name}/a.jpg`)).toBe(true);
+      expect(isExcluded(pattern, '/foo/x/a.jpg')).toBe(false);
     });
 
     it.each([
@@ -171,7 +171,7 @@ describe(Matcher.name, () => {
       ['**/{01..03}/**', '/a/{01..03}/b.jpg', true],
       ['**/{x,{1..2}}/**', '/a/2/b.jpg', true],
     ])('expands the brace range %s for %s: %s', (pattern, file, excluded) => {
-      expect(excludes(pattern, file)).toBe(excluded);
+      expect(isExcluded(pattern, file)).toBe(excluded);
     });
 
     it.each(['**/{1..1001}/**', '**/{0..5000}/**'])('rejects the oversized brace range %s', (pattern) => {
@@ -195,7 +195,7 @@ describe(Matcher.name, () => {
       ['!**/a/**', '/foo/b/c.jpg', false],
       ['!**/a/**', '/foo/a/c.jpg', false],
     ])('matches extglob and negation syntax %s literally for %s: %s', (pattern, file, excluded) => {
-      expect(excludes(pattern, file)).toBe(excluded);
+      expect(isExcluded(pattern, file)).toBe(excluded);
     });
 
     it.each([
@@ -372,14 +372,14 @@ describe(Matcher.name, () => {
       for (const options of optionSets(tempDir)) {
         const walked = new Set(await walkFiles({ ...options, paths: options.paths ?? [] }));
         const matched = new Set(
-          new Matcher(options).includesAll(onDisk).flatMap((included, i) => (included ? [onDisk[i]] : [])),
+          new Matcher(options).includesAll(onDisk).flatMap((included, i) => (included ? onDisk[i] : [])),
         );
 
-        expect({ options, onlyWalked: [...walked].filter((file) => !matched.has(file)) }).toEqual({
+        expect({ options, onlyWalked: [...walked.difference(matched)] }).toEqual({
           options,
           onlyWalked: [],
         });
-        expect({ options, onlyMatched: [...matched].filter((file) => !walked.has(file)) }).toEqual({
+        expect({ options, onlyMatched: [...matched.difference(walked)] }).toEqual({
           options,
           onlyMatched: [],
         });

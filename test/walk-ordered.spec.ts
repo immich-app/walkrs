@@ -21,7 +21,8 @@ const collect = async (options: WalkOrderedOptions) => {
 };
 
 const writeFiles = async (root: string, files: string[]) => {
-  for (const directory of new Set(files.map((file) => path.dirname(path.join(root, file))))) {
+  const directories = new Set(files.map((file) => path.dirname(path.join(root, file))));
+  for (const directory of directories) {
     await fs.mkdir(directory, { recursive: true });
   }
   await Promise.all(files.map((file) => fs.writeFile(path.join(root, file), '')));
@@ -60,7 +61,12 @@ const randomTimes = (count: number) => {
   });
 };
 
-const withInvalidUtf8 = (prefix: string, suffix = '') => Buffer.from(`${prefix}\u00FF${suffix}`, 'latin1');
+const invalidUtf8Byte = '\u00FF';
+const replacementCharacter = '\uFFFD';
+
+const withInvalidUtf8 = (prefix: string, suffix = '') => Buffer.from(`${prefix}${invalidUtf8Byte}${suffix}`, 'latin1');
+
+const byteOrder = (a: string, b: string) => Buffer.compare(Buffer.from(a), Buffer.from(b));
 
 const isAscending = (files: string[]) =>
   files.every((file, i) => i === 0 || Buffer.compare(Buffer.from(files[i - 1]), Buffer.from(file)) < 0);
@@ -103,7 +109,10 @@ describe('walkOrdered', () => {
   });
 
   afterEach(async () => {
-    await fs.chmod(path.join(tempDir, 'restricted'), 0o755).catch(() => {});
+    const restricted = path.join(tempDir, 'restricted');
+    if (existsSync(restricted)) {
+      await fs.chmod(restricted, 0o755);
+    }
     await fs.rm(tempDir, { recursive: true, force: true });
   });
 
@@ -126,7 +135,7 @@ describe('walkOrdered', () => {
       expect(batches).toBeGreaterThan(2);
       expect(errors).toEqual([]);
       expect(new Set(files).size).toBe(files.length);
-      expect(files.toSorted()).toEqual(expected.toSorted());
+      expect(files.toSorted(byteOrder)).toEqual(expected.toSorted(byteOrder));
     });
 
     it('returns files in strictly ascending byte order', async () => {
@@ -261,7 +270,7 @@ describe('walkOrdered', () => {
   });
 
   describe('threads', () => {
-    it.each([-1, 1e9, 0, 1.9, Number.NaN])('walks with %s threads', async (threads) => {
+    it.each([-1, 1e9, 0, 1.9, NaN])('walks with %s threads', async (threads) => {
       await writeFiles(tempDir, ['a.jpg', 'b/c.jpg', 'b/d/e.jpg']);
 
       const { files, errors } = await walkPaths([''], { threads });
@@ -296,9 +305,7 @@ describe('walkOrdered', () => {
     ];
     const files = [...Array.from({ length: 20_000 }, (_, i) => `${i}.jpg`), ...tricky];
     await writeFiles(tempDir, files);
-    const expected = files
-      .map((file) => path.join(tempDir, file))
-      .toSorted((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b)));
+    const expected = files.map((file) => path.join(tempDir, file)).toSorted(byteOrder);
 
     const actual = await collect({ paths: [tempDir], threads });
 
@@ -321,8 +328,8 @@ describe('walkOrdered', () => {
 
       expect(files).toEqual([path.join(root, 'good.jpg')]);
       expect(errors.toSorted((a, b) => (a.path ?? '').localeCompare(b.path ?? ''))).toEqual([
-        { path: `${root}/bad\uFFFD.jpg`, message: 'Path is not valid UTF-8' },
-        { path: `${root}/dir\uFFFD`, message: 'Path is not valid UTF-8' },
+        { path: `${root}/bad${replacementCharacter}.jpg`, message: 'Path is not valid UTF-8' },
+        { path: `${root}/dir${replacementCharacter}`, message: 'Path is not valid UTF-8' },
       ]);
     } finally {
       execFileSync('rm', ['-rf', root]);
@@ -352,7 +359,8 @@ describe('walkOrdered', () => {
     await writeFiles(tempDir, files);
     const before = threadCount();
 
-    for await (const batch of walkOrdered({ paths: [tempDir], threads: 4 })) {
+    const batches = walkOrdered({ paths: [tempDir], threads: 4 });
+    for await (const batch of batches) {
       expect(batch.files.length).toBeGreaterThan(0);
       break;
     }
