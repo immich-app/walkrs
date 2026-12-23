@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.0.19](https://github.com/immich-app/walkrs/compare/walkrs-v0.0.18...walkrs-v0.0.19) (2026-12-23)
+
+
+### Miscellaneous
+
+* **github-action:** update github-actions ([#98](https://github.com/immich-app/walkrs/issues/98)) ([72c276b](https://github.com/immich-app/walkrs/commit/72c276b112a731407b5008af327338f879f5ab0c))
+* **mise:** update tool node (26.15.0 → v26.15.1) ([#99](https://github.com/immich-app/walkrs/issues/99)) ([357c5da](https://github.com/immich-app/walkrs/commit/357c5da5322a2b05c06d18a970086792d98a7208))
+* **npm:** update dependency @types/node (26.6.11 → 26.6.12) ([#100](https://github.com/immich-app/walkrs/issues/100)) ([f12d692](https://github.com/immich-app/walkrs/commit/f12d692f6f2a9a6decfbadc3e0d860cff148ab59))
+* **npm:** update dependency eslint-plugin-unicorn to v81 ([#102](https://github.com/immich-app/walkrs/issues/102)) ([b45413a](https://github.com/immich-app/walkrs/commit/b45413a0c30c44ffec71b5b9703921ac69940854))
+* **npm:** update dependency typescript to v7 ([#64](https://github.com/immich-app/walkrs/issues/64)) ([3bb547e](https://github.com/immich-app/walkrs/commit/3bb547e9f7e794a533bd6ffa7244afef6344b34a))
+* **npm:** update typescript-projects ([#101](https://github.com/immich-app/walkrs/issues/101)) ([9a1c3fa](https://github.com/immich-app/walkrs/commit/9a1c3fa00bbc23b70737abc079141f789c9fb1d7))
+
 ## [0.0.18](https://github.com/immich-app/walkrs/compare/walkrs-v0.0.17...walkrs-v0.0.18) (2026-12-21)
 
 
