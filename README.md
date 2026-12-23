@@ -57,6 +57,27 @@ matcher.includesAll(['/photos/.hidden/a.jpg', '/library/a.jpg']); // [false, fal
 
 Without `paths`, every folder of the path counts as below the root, so hidden and exclusion rules apply to all of them. Paths that are relative or not normalized (`//`, `.`, `..`, trailing `/`) return `false`.
 
+### Opening files without leaving a folder
+
+`openFile` opens a file for reading, and fails with `EXDEV` if a symlink or `..` in the path leads out of `root`. `root` itself may be a symlink.
+
+```typescript
+import { openFile } from '@immich/walkrs';
+import { readFileSync } from 'node:fs';
+
+const file = await openFile({ root: '/photos', path: '/photos/2020/a.jpg' });
+try {
+  readFileSync(file.fd);
+} finally {
+  file.close();
+}
+```
+
+- Close the file with `close()`, not with `node:fs`.
+- Anything that is not a regular file fails with `EINVAL`, and so does a path that does not start with `root`.
+- `directory: true` opens a folder instead. On Linux, `/proc/self/fd/<fd>/<name>` then refers to an entry of that folder even if its path is swapped for a symlink, which makes it safe to delete, create or rename the entry.
+- Symlinks are only refused on Linux 5.6 or newer. Other systems, and containers that block `openat2`, open the path as usual.
+
 ### Exclusion patterns
 
 - `*` and `?` stay within one path segment; `**` crosses segments.
